@@ -17,6 +17,8 @@ namespace Behaviours.Dialogs
         {
             public float duration;
             public string text;
+            public DialogSpeaker speaker;
+            public string speakerName;
         }
 
         public override IEnumerator Execute(IDialogContext context)
@@ -36,7 +38,7 @@ namespace Behaviours.Dialogs
                 Debug.Log($"ShowSubtitle({entry.text}, {entry.duration})");
 
                 bool isDone = false;
-                context.ShowSubtitle(entry.text, entry.duration, ()=> isDone = true );
+                context.ShowLine(new DialogLine { text = entry.text, duration = entry.duration, speaker = entry.speaker, speakerName = entry.speakerName }, () => isDone = true);
                 
                 while (!isDone)
                 {

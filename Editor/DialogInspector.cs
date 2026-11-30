@@ -19,6 +19,18 @@ public class DialogInspector : Editor
         //base.OnInspectorGUI();
 
         var dialog = target as Dialog;
+
+        EditorGUI.BeginChangeCheck();
+        var newSpeakerName = EditorGUILayout.TextField(
+            new GUIContent("Speaker Name", "Name or string id shown for Npc lines that don't set their own."),
+            dialog.speakerName);
+        if (EditorGUI.EndChangeCheck())
+        {
+            Undo.RecordObject(dialog, "Changed dialog speaker name");
+            dialog.speakerName = newSpeakerName;
+            EditorUtility.SetDirty(dialog);
+        }
+
         ValueGUI.DrawLayerValues("Vars", dialog);
 
         List<string> values = new List<string>();
@@ -367,6 +379,27 @@ public class DialogInspector : Editor
         return didNotDelete;
     }
 
+    static void DrawSpeaker(Object undoTarget, ref DialogSpeaker speaker, ref string speakerName)
+    {
+        EditorGUILayout.BeginHorizontal();
+        {
+            EditorGUI.BeginChangeCheck();
+            var newSpeaker = (DialogSpeaker)EditorGUILayout.EnumPopup("Speaker", speaker);
+            var showName = newSpeaker == DialogSpeaker.Custom || newSpeaker == DialogSpeaker.Npc;
+            var newName = showName
+                ? EditorGUILayout.TextField(speakerName ?? "", GUILayout.MinWidth(80))
+                : speakerName;
+            if (EditorGUI.EndChangeCheck())
+            {
+                Undo.RecordObject(undoTarget, "Changed line speaker");
+                speaker = newSpeaker;
+                speakerName = newName;
+                EditorUtility.SetDirty(undoTarget);
+            }
+        }
+        EditorGUILayout.EndHorizontal();
+    }
+
     bool DrawActionTalk(int idx, DialogActionTalk action, Dialog dialog)
     {
         bool didNotDelete = true;
@@ -416,6 +449,8 @@ public class DialogInspector : Editor
                 }
             }
             EditorGUILayout.EndHorizontal();
+
+            DrawSpeaker(action, ref action.speaker, ref action.speakerName);
         }
         EditorGUILayout.EndVertical();
 
@@ -508,6 +543,8 @@ public class DialogInspector : Editor
                             entry.text = newText;
                             EditorUtility.SetDirty(action);
                         }
+
+                        DrawSpeaker(action, ref entry.speaker, ref entry.speakerName);
                     }
                     EditorGUILayout.EndVertical();
 

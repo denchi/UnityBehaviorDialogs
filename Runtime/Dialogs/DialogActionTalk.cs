@@ -10,7 +10,9 @@ namespace Behaviours
             public float duration;
             public string text;
             public AudioClip audioClip;
-        
+            public DialogSpeaker speaker;
+            public string speakerName;
+
             private bool _isCancelled;
 
             public override IEnumerator Execute(IDialogContext context)
@@ -25,7 +27,7 @@ namespace Behaviours
                 }
 
                 bool isDone = false;
-                context.ShowSubtitle(text, finalDuration, () => isDone = true);
+                context.ShowLine(new DialogLine { text = text, duration = finalDuration, speaker = speaker, speakerName = speakerName }, () => isDone = true);
                 while (!isDone && !_isCancelled)
                     yield return null;
                 

@@ -46,6 +46,8 @@ namespace Behaviours.Dialogs
             // Export basic dialog properties
             dialogData["name"] = dialog.name;
             dialogData["enabled"] = dialog.enabled;
+            if (!string.IsNullOrEmpty(dialog.speakerName))
+                dialogData["speakerName"] = dialog.speakerName;
 
             // Export values (from ILayer)
             var valuesArray = new JArray();
@@ -148,6 +150,23 @@ namespace Behaviours.Dialogs
             return conditionObj;
         }
 
+        private static void WriteSpeaker(JObject obj, DialogSpeaker speaker, string speakerName)
+        {
+            if (speaker != DialogSpeaker.Npc)
+                obj["speaker"] = speaker.ToString();
+            if (!string.IsNullOrEmpty(speakerName))
+                obj["speakerName"] = speakerName;
+        }
+
+        private static void ReadSpeaker(JObject obj, out DialogSpeaker speaker, out string speakerName)
+        {
+            speaker = DialogSpeaker.Npc;
+            speakerName = obj?["speakerName"]?.ToString();
+            var speakerText = obj?["speaker"]?.ToString();
+            if (!string.IsNullOrEmpty(speakerText) && Enum.TryParse(speakerText, out DialogSpeaker parsed))
+                speaker = parsed;
+        }
+
         private static JObject ExportAction(DialogActionBase action)
         {
             var actionObj = new JObject();
@@ -158,6 +177,7 @@ namespace Behaviours.Dialogs
                 case DialogActionTalk talk:
                     actionObj["text"] = talk.text;
                     actionObj["duration"] = talk.duration;
+                    WriteSpeaker(actionObj, talk.speaker, talk.speakerName);
                     if (talk.audioClip != null)
                     {
                         var audioClipPath = AssetPathResolver.GetAssetPath(talk.audioClip);
@@ -175,6 +195,7 @@ namespace Behaviours.Dialogs
                             var entryObj = new JObject();
                             entryObj["text"] = entry.text;
                             entryObj["duration"] = entry.duration;
+                            WriteSpeaker(entryObj, entry.speaker, entry.speakerName);
                             entriesArray.Add(entryObj);
                         }
                     }
@@ -251,6 +272,7 @@ namespace Behaviours.Dialogs
                 // Import basic properties
                 dialog.name = dialogData["name"]?.ToString() ?? "Imported Dialog";
                 dialog.enabled = dialogData["enabled"]?.ToObject<bool>() ?? true;
+                dialog.speakerName = dialogData["speakerName"]?.ToString();
 
                 // Import values
                 dialog.values = new List<Value>();
@@ -406,6 +428,7 @@ namespace Behaviours.Dialogs
                     var talk = ScriptableObject.CreateInstance<DialogActionTalk>();
                     talk.text = actionObj["text"]?.ToString() ?? "";
                     if (actionObj["duration"] != null) talk.duration = actionObj["duration"].ToObject<float>();
+                    ReadSpeaker(actionObj, out talk.speaker, out talk.speakerName);
                     var audioClipPath = actionObj["audioClipPath"]?.ToString();
                     if (!string.IsNullOrEmpty(audioClipPath))
                         talk.audioClip = AssetPathResolver.LoadAssetAtPath<AudioClip>(audioClipPath);
@@ -424,6 +447,7 @@ namespace Behaviours.Dialogs
                             var textRange = new DialogActionTalkMultiple.TextRange();
                             textRange.text = entryData?["text"]?.ToString() ?? "";
                             textRange.duration = entryData?["duration"]?.ToObject<float>() ?? 1f;
+                            ReadSpeaker(entryData, out textRange.speaker, out textRange.speakerName);
                             talkMultiple.entries.Add(textRange);
                         }
                     }

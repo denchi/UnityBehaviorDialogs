@@ -8,6 +8,9 @@ namespace Behaviours
         [CreateAssetMenu]
         public class Dialog : ILayer
         {
+            /// <summary>Name (or string id) shown for Npc lines that don't set their own.</summary>
+            public string speakerName;
+
             public List<DialogOption> options = new List<DialogOption>();
 
             public override void OnEnable()

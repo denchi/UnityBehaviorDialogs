@@ -173,6 +173,19 @@ Dialog imported = DialogJsonExporter.ImportFromJson(json);
 
 Outside the editor, assign a mapped or custom `IAssetPathResolver` before import if AudioClip and Timeline paths should resolve. `AssetPathResolverUtility.UseNullResolver()` drops those references.
 
+### Speakers
+
+Each talk line has a `speaker` (`Npc`, `Player`, `Narrator` or `Custom`) and an optional `speakerName`. `Npc` is the default, and `Dialog.speakerName` names the NPC for the whole dialog. To show who is talking, also implement `IDialogSpeakerContext`:
+
+```csharp
+public void ShowSubtitle(DialogLine line, Action onDone)
+{
+    // line.speaker, line.speakerName, line.text, line.duration
+}
+```
+
+Contexts that only implement `IDialogContext` keep receiving `ShowSubtitle(text, duration, onDone)`.
+
 ## Licence
 
 Released under the [MIT License](LICENSE). Copyright (c) 2026 Denis Chiriac / Death By Gravity Studio.
